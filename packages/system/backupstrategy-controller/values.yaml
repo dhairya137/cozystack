@@ -142,10 +142,14 @@ backupStorage:
   # a private-CA endpoint. When set, the Secret is required — a missing one fails
   # the Pod loudly rather than silently skipping verification.
   endpointCASecretName: ""
-  # insecureSkipTLSVerify disables S3 certificate verification (curl -k). Off by
-  # default and an explicit opt-in, never a fallback: leaving it false keeps an
-  # untrusted-cert endpoint failing closed instead of silently insecure. Prefer
-  # endpointCASecretName for a self-signed endpoint.
+  # insecureSkipTLSVerify disables S3 certificate verification for the strategy
+  # Pods (curl -k), the MongoDB strategy, and the cozy-default Velero BSL, which
+  # covers both the object-store plugin and the data mover. Off by default and
+  # an explicit opt-in, never a fallback: leaving it false keeps an
+  # untrusted-cert endpoint failing closed instead of silently insecure.
+  # endpointCASecretName is the safer choice for a self-signed endpoint, but
+  # only the Redis strategy reads it; Velero has no CA override here, so VM
+  # backups to such an endpoint still need this knob.
   insecureSkipTLSVerify: false
   # checksumAlgorithm is passed to the cozy-default Velero
   # BackupStorageLocation and controls the per-object checksum
