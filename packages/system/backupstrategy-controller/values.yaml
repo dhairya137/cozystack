@@ -149,17 +149,18 @@ backupStorage:
   # covers both the object-store plugin and the data mover. Off by default and
   # an explicit opt-in, never a fallback: leaving it false keeps an
   # untrusted-cert endpoint failing closed instead of silently insecure.
-  # endpointCASecretName is the safer choice for a self-signed endpoint.
+  # endpointCASecretName is the safer choice for a self-signed endpoint; when
+  # both are set, the BSL gets only the CA, as a strategy Pod with the CA
+  # mounted verifies against it.
   insecureSkipTLSVerify: false
   # checksumAlgorithm is passed to the cozy-default Velero
   # BackupStorageLocation and controls the per-object checksum
   # velero-plugin-for-aws adds to uploads. Unset (null, the default) renders
   # nothing, so the plugin keeps its own default of CRC32. An empty string is
   # a distinct, explicit value that turns checksums off, multipart uploads
-  # included (that half relies on the velero package's request-checksum
-  # setting), for an S3
-  # implementation that rejects the CRC32 trailer (NetApp ONTAP answers such
-  # an upload with 400 InvalidArgument). A named algorithm, spelled as the AWS
+  # included (that half needs velero-plugin-for-aws v1.14.5 or later, which
+  # the velero package pins), for an S3 implementation that rejects the CRC32
+  # trailer (NetApp ONTAP answers such an upload with 400 InvalidArgument). A named algorithm, spelled as the AWS
   # SDK spells it (CRC32, CRC32C, SHA1, SHA256, CRC64NVME, ...), selects that
   # one instead; a boolean, a number or a lowercase name fails the render.
   checksumAlgorithm: null
