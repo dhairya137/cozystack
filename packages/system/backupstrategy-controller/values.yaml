@@ -134,9 +134,11 @@ backupStorage:
   # tolerates the raw COSI Secret format (single BucketInfo JSON key) so a
   # cluster that wires an external S3 Secret manually still works.
   systemSecretName: bucket-cozy-backups-system-credentials
-  # endpointCASecretName — optional Secret (key ca.crt) in the app namespace
-  # that the Redis strategy Pod trusts when the S3 endpoint is https with a
-  # self-signed cert (e.g. SeaweedFS). Empty by default: the projected endpoint
+  # endpointCASecretName — optional Secret (key ca.crt) that the Redis strategy
+  # Pod and the cozy-default Velero BSL trust when the S3 endpoint is https
+  # with a self-signed cert (e.g. SeaweedFS). The strategy Pod reads it from
+  # the app namespace, Velero from velero.namespace, so the Secret has to
+  # exist in each of them. Empty by default: the projected endpoint
   # is always https and the platform bucket's ACME cert verifies against the
   # image's system CA store unaided, so no CA override is needed. Set it only for
   # a private-CA endpoint. When set, the Secret is required — a missing one fails
@@ -147,9 +149,7 @@ backupStorage:
   # covers both the object-store plugin and the data mover. Off by default and
   # an explicit opt-in, never a fallback: leaving it false keeps an
   # untrusted-cert endpoint failing closed instead of silently insecure.
-  # endpointCASecretName is the safer choice for a self-signed endpoint, but
-  # only the Redis strategy reads it; Velero has no CA override here, so VM
-  # backups to such an endpoint still need this knob.
+  # endpointCASecretName is the safer choice for a self-signed endpoint.
   insecureSkipTLSVerify: false
   # checksumAlgorithm is passed to the cozy-default Velero
   # BackupStorageLocation and controls the per-object checksum
